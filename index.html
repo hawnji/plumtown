@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Plumtown</title>
+<meta name="claude:search" content="Plumtown is an original pixel art city-building game. Zone homes, shops and industry, lay roads and power, run buses, trains, subways and ferries, set taxes, and watch residents move in, find jobs on their own and go about their day. Zoom from the whole city down to single people on the street. A retro console-style city simulator for phone and desktop, with a relaxed sandbox mode and a challenge mode with elections and bankruptcy.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jersey+15&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#16242e;--edge:#0a141a;--lift:#34505e;--ink:#fff4d8;--dim:#a9c0c4;--gold:#ffc84a;--good:#9be07a;--bad:#ff9a80}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0;overflow:hidden;background:var(--bg);color:var(--ink);font:400 20px/1.15 "Jersey 15",ui-monospace,monospace;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#view{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block;cursor:grab}
+#view.tool{cursor:crosshair}#view:focus-visible{outline:3px solid var(--gold);outline-offset:-3px}
+button,input{font:inherit;color:inherit}
+button{appearance:none;border:0;border-radius:3px;background:none;min-height:44px;min-width:44px;padding:0 10px;cursor:pointer;touch-action:manipulation}
+button:focus-visible,input:focus-visible{outline:3px solid var(--ink);outline-offset:1px}
+button:disabled{opacity:.45;cursor:default}
+.box{background:var(--bg);border:2px solid var(--edge);border-radius:6px;box-shadow:inset 0 2px 0 var(--lift),0 3px 0 var(--edge)}
+[hidden]{display:none!important}
+#top{position:fixed;left:8px;right:8px;top:8px;display:flex;gap:6px 8px;align-items:flex-start;flex-wrap:wrap;pointer-events:none}
+#top>*{pointer-events:auto}
+#stat{display:flex;align-items:center;gap:2px 14px;padding:6px 12px 8px;flex-wrap:wrap}
+#stat b{font-weight:400;font-size:26px}#stat span{white-space:nowrap}#date{color:var(--dim)}
+#dem{display:flex;gap:4px;align-items:flex-end;height:44px;padding:5px 8px 4px;min-width:0}
+#dem i{width:16px;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;font-style:normal;font-size:17px;line-height:1}
+#dem u{display:block;width:10px;min-height:2px;margin-bottom:3px}
+#nav{display:flex;margin-left:auto}
+#nav button{padding:0 11px}
+#goal{position:fixed;left:8px;top:112px;max-width:min(330px,calc(100% - 16px));padding:9px 12px 11px;display:flex;gap:10px;align-items:center;text-align:left;font-size:19px}
+#goal canvas{flex:none;margin:-14px -4px -8px -6px;image-rendering:pixelated}
+#goal b{display:block;color:var(--gold)}
+#toast{position:fixed;left:50%;transform:translateX(-50%);top:112px;display:grid;gap:6px;width:min(430px,calc(100% - 16px));pointer-events:none;z-index:4}
+#toast div{padding:8px 14px 10px;text-align:center;animation:pop .2s}
+#toast .good{color:var(--good)}#toast .bad{color:var(--bad)}
+@keyframes pop{from{transform:translateY(-10px);opacity:0}}
+#bottom{position:fixed;left:0;right:0;bottom:0;display:grid;gap:8px;justify-items:center;padding:0 8px 8px;pointer-events:none}
+#bottom>*{pointer-events:auto}
+#ctl{display:flex;gap:8px;max-width:100%;flex-wrap:wrap;justify-content:center}
+.set{display:flex;padding:2px}
+.set button[aria-pressed=true],.seg button[aria-pressed=true]{background:var(--gold);color:#2a1a10}
+.set button:hover:not([aria-pressed=true]){background:#2a434f}
+#speed button{padding:0 6px;display:grid;place-items:center}#speed svg{display:block;fill:currentColor}
+#hint{padding:7px 14px 9px;display:flex;gap:12px;align-items:center;max-width:100%}
+#hint button{background:#2a434f;margin:-3px -8px -4px 0}
+#tools{display:flex;gap:2px;overflow-x:auto;max-width:100%;padding:3px;scrollbar-width:none;scroll-snap-type:x proximity}
+#tabs{margin-bottom:-4px;max-width:100%}#tabs button{min-height:38px;padding:0 13px}
+#tools::-webkit-scrollbar{display:none}
+#tools button{flex:none;width:76px;padding:4px 2px 6px;display:grid;justify-items:center;gap:2px;font-size:17px;line-height:1;scroll-snap-align:start}
+#tools canvas{pointer-events:none;image-rendering:pixelated}
+#tools small{color:var(--dim);font-size:16px}#tools button[aria-pressed=true]{background:var(--gold);color:#2a1a10}#tools [aria-pressed=true] small{color:#5a3a10}
+#sheet{position:fixed;right:8px;bottom:248px;width:min(370px,calc(100% - 16px));max-height:min(56vh,560px);overflow-y:auto;padding:14px 16px 16px;touch-action:pan-y;z-index:3}
+#goal b,dd b,dt b{font-weight:400}#sheet h2,#menu h2{font-weight:400;margin:0 40px 4px 0;font-size:28px;line-height:1}
+#sheet p{margin:4px 0 8px}.lnk{min-height:0;padding:2px 0;text-decoration:underline;text-underline-offset:3px;text-align:right}#sheet .x{position:absolute;right:4px;top:4px;font-size:20px}
+#sheet dl{display:grid;grid-template-columns:auto 1fr;gap:3px 14px;margin:8px 0}#sheet dt{color:var(--dim)}#sheet dd{margin:0;text-align:right}
+.who{display:flex;gap:12px;align-items:center}.who canvas{flex:none;image-rendering:pixelated;background:#2a434f;border-radius:4px}
+.bar{height:10px;background:var(--edge);border-radius:2px;overflow:hidden;margin:4px 0 8px}.bar i{display:block;height:100%;background:var(--good)}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.btn{background:#2a434f;box-shadow:inset 0 2px 0 #46687a,0 2px 0 var(--edge);padding:0 14px}.btn:hover{background:#345362}.gold{background:var(--gold);color:#2a1a10;box-shadow:inset 0 2px 0 #ffe9a8,0 2px 0 var(--edge)}.gold:hover{background:#ffd568}
+.list{display:grid;gap:2px;margin:8px -8px 0}.list button{display:flex;justify-content:space-between;gap:10px;align-items:center;text-align:left;padding:4px 8px;width:100%}.list button:hover{background:#2a434f}.list span:last-child{color:var(--dim);text-align:right}
+.good{color:var(--good)}.bad{color:var(--bad)}.dim{color:var(--dim)}
+.step{display:flex;align-items:center;gap:8px}.step output{font-size:28px;min-width:64px;text-align:center}
+svg.ch{display:block;width:100%;height:70px;margin:6px 0}
+.maps{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+#menu{position:fixed;inset:0;display:grid;place-items:center;padding:16px;z-index:6;overflow-y:auto}
+#menu>div{width:min(440px,100%);padding:22px 22px 24px;margin:auto}
+#menu h1{font-weight:400;margin:0;font-size:76px;line-height:1;color:var(--gold);text-shadow:0 4px 0 #8a3a2c}
+#menu p{margin:10px 0 14px}#menu .btn{display:block;width:100%;text-align:left;padding:9px 14px 11px;margin-top:8px}#menu .btn small{display:block;font-size:18px;opacity:.85}
+#menu .sizes{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}#menu .sizes .btn{padding:7px 8px 9px;text-align:center}#menu .sizes small{font-size:16px;line-height:1}
+#menu input{width:100%;min-height:44px;background:var(--edge);border:2px solid var(--lift);border-radius:4px;padding:0 12px;font-size:22px;user-select:text;-webkit-user-select:text}
+#load{position:fixed;inset:0;display:grid;place-content:center;text-align:center;background:var(--bg);font-size:20px;z-index:9;gap:10px}#load i{display:block;width:220px;height:12px;background:var(--edge)}#load u{display:block;height:100%;width:0;background:var(--gold)}
+@media(min-width:900px){#goal,#toast{top:72px}#sheet{bottom:auto;top:66px;max-height:calc(100vh - 270px)}}
+@media(max-width:600px){#stat{font-size:18px;gap:0 10px;padding:4px 10px 6px;max-width:calc(100% - 100px)}#stat b{font-size:23px}#nav{width:100%;justify-content:space-between;margin:0}#nav button{flex:1;padding:0 4px;font-size:20px}#dem{margin-left:auto}#ctl{gap:5px;flex-wrap:nowrap}.set button{padding:0 8px;font-size:19px}#speed button{padding:0;min-width:40px}#goal,#toast{top:130px}}
+@media(max-width:600px){#tabs button{padding:0 9px;font-size:19px}}
+@media(max-height:480px){#tabs button{min-height:30px}#goal{top:60px}#hint{padding:3px 12px 5px}#tools small,#dem{display:none}#sheet{top:8px;bottom:8px;max-height:none}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style></head><body>
+<canvas id="view" tabindex="0" aria-label="The city. Drag or use the arrow keys to look around, plus and minus to zoom."></canvas>
+<div id="ui" hidden>
+ <div id="top">
+  <div id="stat" class="box"><b id="money">$0</b><span id="pop">0 people</span><span id="happy"></span><span id="date"></span></div>
+  <div id="dem" class="box" role="img" aria-label="Demand for homes, shops and industry"></div>
+  <div id="nav" class="box"><button data-p="budget">Budget</button><button data-p="people">People</button><button data-p="maps">Maps</button><button data-p="menu">Menu</button></div>
+ </div>
+ <button id="goal" class="box" hidden><canvas></canvas><span></span></button>
+ <div id="toast" aria-live="polite"></div>
+ <section id="sheet" class="box" hidden></section>
+ <div id="bottom">
+  <div id="hint" class="box" hidden><span></span><button id="undo" hidden>Undo</button></div>
+  <div id="ctl"><div class="set box" id="zoom" role="group" aria-label="Zoom level"><button data-l="3" hidden>Map</button><button data-l="2">City</button><button data-l="1">Blocks</button><button data-l="0">Street</button></div>
+   <div class="set box" id="speed" role="group" aria-label="Game speed"></div></div>
+  <div id="tabs" class="set box" role="group" aria-label="Kinds of tools"></div>
+  <div id="tools" class="box" role="toolbar" aria-label="Build tools"></div>
+ </div>
+</div>
+<div id="menu" hidden><div class="box"></div></div>
+<div id="load">Building Plumtown…<i><u></u></i></div>
+<script src="sim.js"></script>
+<script src="view.js"></script>
+<script src="sound.js"></script>
+<script src="game.js"></script>
+</body></html>
