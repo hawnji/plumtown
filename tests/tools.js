@@ -1,0 +1,13 @@
+// lays every kind of transport with a real mouse, then undoes one
+const S=require('./shot.js');(async()=>{await S({vp:{width:1280,height:800}},async p=>{
+ const T=(n=3,d=.03)=>p.evaluate(([n,d])=>{for(let i=0;i<n;i++)plum.tick(d)},[n,d]);const shot=n=>p.screenshot({path:'/tmp/w/out/'+n+'.png'});
+ await p.click('[data-m=sandbox]');await p.click('[data-n="64"]');await p.click('[data-m^=start]');await T(3);await p.evaluate(()=>{for(let i=0;i<4096;i++){const x=i%64;if(x<42)Sim.G.terr[i]=0}Sim.G.money=200000});
+ await p.click('#tabs [data-i="1"]');
+ const drag=async(t,a,b=a)=>{await p.click(`#tools [data-t="${t}"]`);await T(2);await p.evaluate(([a,b])=>View.goto(View.TZ[2]*1.6,(a[0]+b[0]+1)*128,(a[1]+b[1]+1)*128+700,1),[a,b]);await T(2);const f=q=>p.evaluate(([x,y])=>View.screen((x+.5)*256,(y+.5)*256),q),A=await f(a),B=await f(b);await p.mouse.move(...A);await p.mouse.down();await p.mouse.move((A[0]+B[0])/2,(A[1]+B[1])/2);await p.mouse.move(...B);await p.mouse.up();await T(2);const c=k=>p.evaluate(k=>k=='B'?Sim.G.B.size:Sim.G[k].reduce((a,b)=>a+(b>0),0)+'/'+Math.max(...Sim.G[k].slice(24*64,38*64)),k);console.log(t.padEnd(9),'road',await c('road'),'junc',await c('junc'),'rail',await c('rail'),'stop',await c('stop'),'sub',await c('sub'),'buildings',await c('B'),'$',await p.evaluate(()=>Sim.G.money|0),'|',await p.$eval('#toast',e=>e.innerText.replace(/\n+/g,' / ')))};
+ await drag('road',[18,34],[30,34]);await drag('avenue',[14,30],[31,30]);await drag('highway',[32,26],[32,36]);await drag('road',[24,30],[24,34]);await drag('lights',[24,30]);await drag('round',[24,34]);await drag('lights',[20,34]);await drag('busstop',[20,34]);await drag('busstop',[27,30]);await drag('busdepot',[27,31]);
+ await drag('rail',[14,28],[36,28]);await drag('station',[18,29]);await drag('station',[28,29]);await drag('railyard',[21,26]);await drag('tunnel',[15,33],[30,33]);await drag('metro',[19,33]);await drag('metro',[29,33]);await shot('t1');await drag('fill',[15,33]);await p.click('#undo');await drag('ferry',[20,32]);await drag('depot',[29,35]);
+ await drag('avenue',[19,34],[23,34]);await p.click('#undo');console.log('after undo',await p.evaluate(()=>[Sim.G.road[34*64+21],Sim.G.stop[34*64+20],Sim.G.junc[34*64+24],Sim.G.sub[33*64+15]]+''));
+ const kinds=await p.evaluate(()=>[...Sim.G.B.values()].map(b=>b.k+':'+b.nt).join(' '));console.log(kinds);
+ await p.click('#tools [data-t=look]');await T(3);await shot('t2');await p.evaluate(()=>View.goto(View.TZ[2],22*256,31*256,1));await T(3);
+ const q=await p.evaluate(()=>View.screen(21.5*256,34.5*256));await p.mouse.click(q[0],q[1]);await T(12);console.log('street panel:',(await p.$eval('#sheet',e=>e.innerText)).replace(/\n+/g,' / '));
+})})()

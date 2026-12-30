@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Plum Street art test</title>
+<meta name="claude:search" content="A zoomable pixel art city street, drawn as an art test for a city-building game. Drag to look around and zoom between three separately drawn views: the whole city, the neighborhood, and the street, where firefighters, a taxi driver, a baker and residents walk past shops. Switch between day, dusk, night and rain.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&display=swap">
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0;overflow:hidden;background:#16242e;color:#fff4d8;font:500 17px/1.2 "Pixelify Sans",ui-monospace,monospace;overscroll-behavior:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;display:block}
+canvas:active{cursor:grabbing}canvas:focus-visible{outline:3px solid #ffc84a;outline-offset:-3px}
+h1{position:fixed;left:12px;top:12px;margin:0;font-size:22px;font-weight:700;line-height:1;pointer-events:none;background:#16242e;padding:8px 12px 10px;border-radius:6px}
+#bar{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);display:flex;gap:8px;justify-content:center;flex-wrap:wrap;width:max-content;max-width:calc(100% - 16px)}
+.set{display:flex;background:#16242e;border:2px solid #0a141a;border-radius:6px;padding:3px;box-shadow:inset 0 2px 0 #34505e,0 3px 0 #0a141a}
+button{appearance:none;border:0;border-radius:3px;background:none;color:#fff4d8;font:inherit;min-height:44px;min-width:44px;padding:0 13px;cursor:pointer}
+button:hover{background:#2a434f}button[aria-pressed=true]{background:#ffc84a;color:#2a1a10}
+button:focus-visible{outline:3px solid #fff4d8;outline-offset:1px}
+#hint{position:fixed;left:12px;top:62px;background:#16242e;padding:6px 12px 8px;border-radius:6px;margin:0;font-size:15px;pointer-events:none;transition:opacity .6s}
+#load{position:fixed;inset:0;display:grid;place-content:center;text-align:center;background:#16242e;font-size:20px}
+@media(max-width:520px){button{padding:0 10px;font-size:16px}#bar{gap:6px}}
+@media(prefers-reduced-motion:reduce){#hint{transition:none}}
+</style></head><body>
+<canvas id="view" tabindex="0" aria-label="Pixel art city street. Drag or use the arrow keys to look around, plus and minus to zoom."></canvas>
+<h1>Plum Street art test</h1>
+<p id="hint">Drag to look around. Pinch or scroll to zoom.</p>
+<div id="bar">
+ <div class="set" id="zoom" role="group" aria-label="Zoom level"><button data-l="2">City</button><button data-l="1">Neighborhood</button><button data-l="0">Street</button></div>
+ <div class="set" id="time" role="group" aria-label="Time of day"><button data-t="day">Day</button><button data-t="dusk">Dusk</button><button data-t="night">Night</button></div>
+ <div class="set"><button id="rain" aria-pressed="false">Rain</button></div>
+</div>
+<div id="load">Loading the street… <span id="pct">0%</span></div>
+<script src="viewer.js"></script>
+</body></html>

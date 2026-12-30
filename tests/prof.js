@@ -1,0 +1,5 @@
+const S=require('./shot.js');(async()=>{await S({vp:{width:412,height:860},dpr:2.625,touch:1},async p=>{
+ for(const m of['sample','metro']){ await p.evaluate(()=>{plum.save&&0});await p.reload();await p.waitForFunction(()=>window.plum);await p.click(`[data-m=${m}]`);await p.waitForFunction(()=>plum.playing);
+ const cd=await p.context().newCDPSession(p);await cd.send('Profiler.enable');
+ for(const l of[3,2,1,0]){if(m=='sample'&&l==3)continue;await p.evaluate(l=>{Sim.G.tod=7.3;plum.setSpeed(1);View.goto(View.TZ[l],View.cam.x,View.cam.y,1);for(let i=0;i<60;i++)plum.tick(.016)},l);await cd.send('Profiler.start');const ms=await p.evaluate(()=>{const t=performance.now();for(let i=0;i<60;i++)plum.tick(.016);return(performance.now()-t)/60});const{profile:P}=await cd.send('Profiler.stop');const self={};P.samples.forEach((id,i)=>{const n=P.nodes.find(n=>n.id==id);const k=n.callFrame.functionName||'anon:'+n.callFrame.lineNumber;self[k]=(self[k]||0)+P.timeDeltas[i]/60000});console.log(m,'view',l,ms.toFixed(1),'ms',Object.entries(self).sort((a,b)=>b[1]-a[1]).slice(0,8).map(([k,v])=>k+' '+v.toFixed(1)).join(', '),'act',await p.evaluate(()=>View.active))}}
+})})()

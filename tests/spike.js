@@ -1,0 +1,2 @@
+const S=require('../game/sim.js'),fs=require('fs');S.load(fs.readFileSync('/tmp/w/game/metropolis.json','utf8'));const h={};for(let i=0;i<24*40*2;i++){const t=performance.now(),k=Math.floor(S.G.tod*8)/8;S.step(.025);const d=performance.now()-t;if(d>25){const q=(S.G.tod).toFixed(2);h[q]=Math.round(d)}}console.log(JSON.stringify(h));
+let t=performance.now();S.calcMaps();console.log('calcMaps',performance.now()-t);
